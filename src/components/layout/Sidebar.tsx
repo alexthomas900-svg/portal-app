@@ -68,35 +68,39 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     <>
       {/* Mobile overlay */}
       {open && (
-        <div className="fixed inset-0 bg-black/30 z-40 lg:hidden" onClick={onClose} />
+        <div className="fixed inset-0 bg-shell/60 z-40 lg:hidden" onClick={onClose} />
       )}
 
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-full w-64 bg-surface border-r border-border
-          flex flex-col transition-transform duration-200 ease-in-out
+          fixed top-0 left-0 z-50 h-full w-64 bg-shell overflow-hidden
+          flex flex-col transition-[translate,visibility] duration-200 ease-out
           lg:translate-x-0 lg:static lg:z-auto
-          ${open ? 'translate-x-0' : '-translate-x-full'}
+          ${open ? 'translate-x-0' : '-translate-x-full invisible lg:visible'}
         `}
       >
+        <svg className="absolute inset-x-0 bottom-0 -z-10 w-full" viewBox="0 0 256 200" aria-hidden="true">
+          <path d="M0 74C44 60 84 30 128 28C168 40 212 66 256 62V200H0Z" fill="#2b1f17" />
+          <path d="M128 28C120 52 142 66 128 92C114 118 84 136 78 200H0V74C44 60 84 30 128 28Z" fill="#261b14" />
+          <path d="M0 128C70 124 130 96 190 92C216 92 238 98 256 106V200H0Z" fill="#32241a" />
+        </svg>
+
         {/* Logo */}
-        <div className="flex items-center justify-between px-5 py-5 border-b border-border">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-shell-border">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-primary rounded-lg flex items-center justify-center">
-              <GraduationCap className="w-5 h-5 text-white" />
-            </div>
+            <GraduationCap className="w-7 h-7 shrink-0 text-shell-accent" aria-hidden="true" />
             <div>
-              <h1 className="text-sm font-bold text-text leading-tight">FCC Evaluation</h1>
-              <p className="text-[11px] text-text-dim">Faculty Portal</p>
+              <p className="text-sm font-bold text-shell-text leading-tight">FCC Evaluation</p>
+              <p className="text-xs text-shell-muted">Faculty Portal</p>
             </div>
           </div>
-          <button onClick={onClose} className="lg:hidden p-1 rounded hover:bg-surface-hover">
-            <X className="w-5 h-5 text-text-secondary" />
+          <button onClick={onClose} aria-label="Close menu" className="lg:hidden p-2 rounded-lg hover:bg-shell-raised">
+            <X className="w-5 h-5 text-shell-text" />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav aria-label="Main" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {links.map((link) => (
             <NavLink
               key={link.to}
@@ -105,8 +109,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-primary-50 text-primary border border-primary-100'
-                    : 'text-text-secondary hover:bg-surface-hover hover:text-text'
+                    ? 'bg-shell-raised text-shell-text [&>svg]:text-shell-accent'
+                    : 'text-shell-muted hover:bg-shell-raised/60 hover:text-shell-text'
                 }`
               }
             >
@@ -118,16 +122,16 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
         {/* User info */}
         <div className="px-3 pb-4 mt-auto">
-          <div className="p-3 rounded-lg bg-surface-alt border border-border">
-            <p className="text-sm font-medium text-text truncate">{profile?.displayName}</p>
-            <p className="text-xs text-text-dim truncate">{profile?.username ?? profile?.email}</p>
-            <p className="text-[10px] text-text-dim uppercase tracking-wide mt-1">
+          <div className="px-3 py-2">
+            <p className="text-sm font-medium text-shell-text truncate">{profile?.displayName}</p>
+            <p className="text-xs text-shell-muted truncate">{profile?.username ?? profile?.email}</p>
+            <p className="text-xs text-shell-accent capitalize mt-1">
               {role?.replace('_', ' ')}
             </p>
           </div>
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-2 w-full px-3 py-2 mt-2 text-sm text-danger rounded-lg hover:bg-danger-light transition-colors"
+            className="flex items-center gap-2 w-full px-3 py-2 mt-1 text-sm cursor-pointer text-shell-text rounded-lg hover:bg-shell-raised transition-colors"
           >
             <LogOut className="w-4 h-4" />
             Sign Out

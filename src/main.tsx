@@ -21,7 +21,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { hasError: bo
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-surface-alt flex items-center justify-center px-4">
+        <div className="min-h-screen bg-ground flex items-center justify-center px-4">
           <div className="max-w-xl w-full card p-6">
             <h1 className="text-xl font-semibold text-danger mb-2">App failed to start</h1>
             <p className="text-sm text-text-secondary mb-3">
@@ -43,11 +43,11 @@ const rootElement = document.getElementById('root')
 function showFatalError(message: string) {
   if (!rootElement) return
   rootElement.innerHTML = `
-    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#f8fafc;font-family:Segoe UI,Arial,sans-serif;">
-      <div style="max-width:720px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-        <h1 style="margin:0 0 8px;color:#b91c1c;font-size:20px;">App failed to start</h1>
-        <p style="margin:0 0 10px;color:#475569;font-size:14px;">A startup error occurred before the UI could render.</p>
-        <pre style="margin:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;color:#0f172a;font-size:12px;">${message}</pre>
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#e9dfd0;font-family:Ubuntu,Segoe UI,Arial,sans-serif;">
+      <div style="max-width:720px;width:100%;background:#fcf8f2;border:1px solid #dccdb8;border-radius:12px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,0.05);">
+        <h1 style="margin:0 0 8px;color:#96291c;font-size:20px;">App failed to start</h1>
+        <p style="margin:0 0 10px;color:#5a4636;font-size:14px;">A startup error occurred before the UI could render.</p>
+        <pre style="margin:0;background:#f3eadd;border:1px solid #dccdb8;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;color:#2b1f17;font-size:12px;">${message}</pre>
       </div>
     </div>
   `

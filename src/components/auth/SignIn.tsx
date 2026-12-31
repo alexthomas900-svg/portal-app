@@ -1,58 +1,54 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { GraduationCap, Eye, EyeOff } from 'lucide-react'
+import { BookOpen, ClipboardCheck, Eye, EyeOff, Globe, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { registerWithEmail, signInWithEmail, signInWithGoogle } from '../../services/auth'
 import { useAuth } from '../../contexts/AuthContext'
 import type { UserRole } from '../../types'
+import AuthShell from './AuthShell'
 
 const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || 'Demo@12345'
 
 interface DemoAccount {
+  icon: LucideIcon
   label: string
   role: UserRole
   email: string
   displayName: string
   department: string
-  badge: string
-  badgeClass: string
 }
 
 const DEMO_ACCOUNTS: DemoAccount[] = [
   {
+    icon: BookOpen,
     label: 'Faculty',
     role: 'faculty',
     email: import.meta.env.VITE_DEMO_EMAIL || 'demo.faculty@fccollege.edu.pk',
     displayName: 'Demo Faculty',
     department: 'Computer Science',
-    badge: 'Applicant',
-    badgeClass: 'bg-primary/10 text-primary',
   },
   {
+    icon: ClipboardCheck,
     label: 'Internal Reviewer',
     role: 'internal_reviewer',
     email: 'demo.internal@fccollege.edu.pk',
     displayName: 'Demo Internal Reviewer',
     department: 'Faculty Review Committee',
-    badge: 'Reviewer',
-    badgeClass: 'bg-info/10 text-info',
   },
   {
+    icon: Globe,
     label: 'External Reviewer',
     role: 'external_reviewer',
     email: 'demo.external@fccollege.edu.pk',
     displayName: 'Demo External Reviewer',
     department: 'External Committee',
-    badge: 'External',
-    badgeClass: 'bg-warning/10 text-warning',
   },
   {
+    icon: ShieldCheck,
     label: 'Admin',
     role: 'admin',
     email: 'demo.admin@fccollege.edu.pk',
     displayName: 'Demo Admin',
     department: 'Administration',
-    badge: 'Admin',
-    badgeClass: 'bg-success/10 text-success',
   },
 ]
 
@@ -158,57 +154,48 @@ export default function SignIn() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-alt flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4">
-            <GraduationCap className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-text">Faculty Evaluation Portal</h1>
-          <p className="text-text-secondary mt-1">Forman Christian College (A Chartered University)</p>
-        </div>
-
-        {/* Form */}
-        <div className="card p-6 sm:p-8">
-          <h2 className="text-lg font-semibold text-text mb-6">Sign in to your account</h2>
+    <AuthShell>
+          <h1 className="text-2xl font-medium text-text mb-6">Sign in to your account</h1>
 
           {error && (
-            <div className="mb-4 p-3 bg-danger-light text-danger text-sm rounded-lg">{error}</div>
+            <div role="alert" className="mb-4 p-3 bg-danger-light text-danger text-sm rounded-lg">{error}</div>
           )}
 
           {/* Demo accounts panel */}
-          <div className="mb-5 p-3 rounded-lg border border-border bg-surface-alt">
-            <p className="text-xs font-semibold text-text-secondary mb-2 uppercase tracking-wide">
-              Demo accounts — all use password: <span className="font-mono text-text">{DEMO_PASSWORD}</span>
+          <div className="mb-6 rounded-lg bg-surface-alt border border-border overflow-hidden">
+            <p className="px-3 py-2.5 text-sm text-text-secondary">
+              Demo accounts. Password for all: <span className="font-mono font-semibold text-text">{DEMO_PASSWORD}</span>
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <ul className="divide-y divide-border border-t border-border bg-surface">
               {DEMO_ACCOUNTS.map((account) => (
-                <button
-                  key={account.role}
-                  type="button"
-                  onClick={() => {
-                    setEmail(account.email)
-                    setPassword(DEMO_PASSWORD)
-                  }}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-2 text-left hover:border-primary/40 hover:bg-primary/5 transition-colors"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-text truncate">{account.label}</p>
-                    <p className="text-[10px] text-text-dim truncate">{account.email}</p>
-                  </div>
-                  <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${account.badgeClass}`}>
-                    {account.badge}
-                  </span>
-                </button>
+                <li key={account.role}>
+                  <button
+                    type="button"
+                    aria-pressed={email === account.email}
+                    onClick={() => {
+                      setEmail(account.email)
+                      setPassword(DEMO_PASSWORD)
+                    }}
+                    className={`group flex w-full items-center gap-3 px-3 py-2 text-left cursor-pointer transition-colors focus-visible:-outline-offset-2 ${
+                      email === account.email ? 'bg-primary-50' : 'hover:bg-surface-hover'
+                    }`}
+                  >
+                    <account.icon className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium text-text">{account.label}</span>
+                      <span className="block text-xs text-text-dim">{account.email}</span>
+                    </span>
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-text mb-1.5">Email or username</label>
+              <label htmlFor="signin-email" className="block text-sm font-medium text-text mb-1.5">Email or username</label>
               <input
+                id="signin-email"
                 type="text"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -219,9 +206,11 @@ export default function SignIn() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-text mb-1.5">Password</label>
+              <label htmlFor="signin-password" className="block text-sm font-medium text-text mb-1.5">Password</label>
               <div className="relative">
                 <input
+                  id="signin-password"
+                  className="pr-11"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -232,7 +221,8 @@ export default function SignIn() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-text-dim hover:text-text-secondary"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2 cursor-pointer text-text-dim hover:text-text-secondary"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -278,12 +268,9 @@ export default function SignIn() {
               Register here
             </Link>
           </p>
-        </div>
-
-        <p className="text-center text-xs text-text-dim mt-6">
+        <p className="text-center text-xs text-text-dim mt-8">
           © {new Date().getFullYear()} Forman Christian College. All rights reserved.
         </p>
-      </div>
-    </div>
+    </AuthShell>
   )
 }

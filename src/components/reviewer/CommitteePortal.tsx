@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ClipboardCheck } from 'lucide-react'
+import { ArrowLeft, ChevronRight, ClipboardCheck } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import {
   authorizeCommitteeDecision,
@@ -95,8 +95,8 @@ export default function CommitteePortal() {
         ) : (
           <div className="space-y-3">
             {applications.map((application) => (
-              <button key={application.id} onClick={() => navigate(`/committee/${application.id}`)} className="card w-full p-4 text-left hover:shadow-md">
-                <div className="flex items-center justify-between gap-4">
+              <button key={application.id} onClick={() => navigate(`/committee/${application.id}`)} className="card card-link w-full p-4 text-left">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <div>
                     <p className="font-medium text-text">{application.applicantName}</p>
                     <p className="text-xs text-text-secondary">
@@ -106,7 +106,7 @@ export default function CommitteePortal() {
                       {' · '}Reference {application.id}
                     </p>
                   </div>
-                  <span className="text-xs text-primary">Open confidential record →</span>
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">Open confidential record <ChevronRight className="w-4 h-4" /></span>
                 </div>
               </button>
             ))}

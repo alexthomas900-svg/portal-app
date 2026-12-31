@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { GraduationCap, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { registerWithEmail } from '../../services/auth'
 import { useAuth } from '../../contexts/AuthContext'
+import AuthShell from './AuthShell'
 
 export default function Register() {
   const [displayName, setDisplayName] = useState('')
@@ -52,19 +53,9 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-alt flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4">
-            <GraduationCap className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-2xl font-bold text-text">Create Account</h1>
-          <p className="text-text-secondary mt-1">Forman Christian College Faculty Portal</p>
-        </div>
+    <AuthShell>
+          <h1 className="text-2xl font-medium text-text mb-6">Create Account</h1>
 
-        {/* Form */}
-        <div className="card p-6 sm:p-8">
           {error && (
             <div className="mb-4 p-3 bg-danger-light text-danger text-sm rounded-lg">{error}</div>
           )}
@@ -152,8 +143,6 @@ export default function Register() {
               Sign in
             </Link>
           </p>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   )
 }

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { CalendarPlus, CalendarRange, History, Save, Send, UserCheck } from 'lucide-react'
+import { useAuth } from '../../contexts/AuthContext'
 import type { Application, ApplicationCycle, ApplicationType, PromotionType } from '../../types'
 import {
   assignReviewers,
@@ -37,6 +39,7 @@ const cycleDocumentDefaults: Record<ApplicationType, string[]> = {
 }
 
 export default function WorkflowManagement({ applications }: Props) {
+  const { profile } = useAuth()
   const [cycles, setCycles] = useState<ApplicationCycle[]>([])
   const [reviewers, setReviewers] = useState<ReviewerAccount[]>([])
   const [selectedAppId, setSelectedAppId] = useState('')
@@ -58,6 +61,8 @@ export default function WorkflowManagement({ applications }: Props) {
   const [requiredDocuments, setRequiredDocuments] = useState<string[]>(cycleDocumentDefaults.self_evaluation)
   const [error, setError] = useState('')
 
+  const actorNames = new Map([...reviewers, ...(profile ? [profile] : [])].map((person) => [person.uid, person.displayName]))
+  const applicantNames = new Map(applications.map((application) => [application.id, application.applicantName]))
   const selectedApp = applications.find((application) => application.id === selectedAppId)
   const internalReviewers = useMemo(() => reviewers.filter((reviewer) => reviewer.role === 'internal_reviewer'), [reviewers])
   const externalReviewers = useMemo(() => reviewers.filter((reviewer) => reviewer.role === 'external_reviewer'), [reviewers])
@@ -143,12 +148,12 @@ export default function WorkflowManagement({ applications }: Props) {
   }
 
   return (
-    <section className="space-y-5 mb-8">
-      {error && <p role="alert" className="p-3 rounded bg-danger-light text-danger text-sm">{error}</p>}
+    <section className="mt-10 grid items-start gap-6 xl:grid-cols-2">
+      {error && <p role="alert" className="p-3 rounded-lg bg-danger-light text-danger text-sm xl:col-span-2">{error}</p>}
       <div className="card p-5">
-        <h2 className="font-semibold text-text mb-4">Application Cycles</h2>
-        <form onSubmit={handleCreateCycle} className="grid gap-3 md:grid-cols-2">
-          <label className="text-sm text-text-secondary">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-4"><CalendarRange className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" /> Application Cycles</h2>
+        <form onSubmit={handleCreateCycle} className="grid gap-4 sm:grid-cols-2">
+          <label className={`text-sm text-text-secondary ${cycleType === 'promotion' ? '' : 'sm:col-span-2'}`}>
             Cycle name
             <input value={cycleName} onChange={(event) => setCycleName(event.target.value)} required className="mt-1" placeholder="Annual evaluation 2026" />
           </label>
@@ -189,20 +194,20 @@ export default function WorkflowManagement({ applications }: Props) {
             Closes
             <input type="datetime-local" value={closesAt} onChange={(event) => setClosesAt(event.target.value)} required className="mt-1" />
           </label>
-          <label className="text-sm text-text-secondary md:col-span-2">
+          <label className="text-sm text-text-secondary sm:col-span-2">
             Required document keys (comma-separated)
             <input value={requiredDocuments.join(', ')} onChange={(event) => setRequiredDocuments(event.target.value.split(',').map((item) => item.trim()).filter(Boolean))} className="mt-1" />
           </label>
-          <button type="submit" className="btn-primary btn-sm md:col-span-2">Create Cycle</button>
+          <button type="submit" className="btn-primary justify-self-start"><CalendarPlus className="w-4 h-4" aria-hidden="true" /> Create Cycle</button>
         </form>
-        <div className="divide-y divide-border mt-4">
+        <div className="divide-y divide-border mt-6 border-t border-border">
           {cycles.map((cycle) => (
             <div key={cycle.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
-              <div>
+              <div className="min-w-0 flex-1 basis-64">
                 <p className="text-sm font-medium text-text">{cycle.name} · {cycle.academicYear}</p>
-                <p className="text-xs text-text-secondary">
+                <p className="text-sm text-text-secondary first-letter:uppercase">
                   {cycle.applicationType === 'promotion' ? `${cycle.promotionType === 'full_professor' ? 'Professor' : 'Associate Professor'} promotion` : cycle.applicationType.replace(/_/g, ' ')}
-                  {' · '}{new Date(cycle.opensAt).toLocaleString()} – {new Date(cycle.closesAt).toLocaleString()}
+                  {' · '}{new Date(cycle.opensAt).toLocaleDateString()} – {new Date(cycle.closesAt).toLocaleDateString()}
                 </p>
               </div>
               <button
@@ -225,7 +230,7 @@ export default function WorkflowManagement({ applications }: Props) {
       </div>
 
       <div className="card p-5">
-        <h2 className="font-semibold text-text mb-4">Reviewer Assignment and Conflict Declarations</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-4"><UserCheck className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" /> Reviewer Assignment and Conflict Declarations</h2>
         <label className="block text-sm text-text-secondary mb-3">
           Application
           <select value={selectedAppId} onChange={(event) => setSelectedAppId(event.target.value)} className="mt-1">
@@ -239,13 +244,13 @@ export default function WorkflowManagement({ applications }: Props) {
         </label>
         {selectedApp && (
           <>
-            <p className="text-xs text-text-secondary mb-3">
+            <p className="text-sm text-text-secondary mb-4">
               Progress: Reviewer 1 {assignments.internalReviewer1Status ?? selectedApp.assignments?.internalReviewer1Status ?? 'not assigned'} ·
               Reviewer 2 {assignments.internalReviewer2Status ?? selectedApp.assignments?.internalReviewer2Status ?? 'not assigned'}
               {(assignments.externalReviewerUid || selectedApp.assignments?.externalReviewerUid) &&
                 ` · External ${assignments.externalReviewerStatus ?? selectedApp.assignments?.externalReviewerStatus ?? 'assigned'}`}
             </p>
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               {[1, 2].map((slot) => (
                 <label key={slot} className="text-sm text-text-secondary">
                   Internal Reviewer {slot}
@@ -272,42 +277,48 @@ export default function WorkflowManagement({ applications }: Props) {
                 </label>
               )}
             </div>
-            <button onClick={handleSaveAssignments} className="btn-primary btn-sm mt-4">Save Assignments</button>
+            <button onClick={handleSaveAssignments} className="btn-primary mt-4"><Save className="w-4 h-4" aria-hidden="true" /> Save Assignments</button>
             <div className="mt-4">
               <h3 className="text-sm font-medium text-text">Conflict declarations</h3>
-              {conflicts.length === 0 ? <p className="text-xs text-text-dim mt-1">No conflicts declared.</p> : (
+              {conflicts.length === 0 ? <p className="text-sm text-text-dim mt-1">No conflicts declared.</p> : (
                 <ul className="mt-2 space-y-2">
-                  {conflicts.map((conflict) => <li key={conflict.id} className="text-xs text-warning">{conflict.id}: {conflict.explanation}</li>)}
+                  {conflicts.map((conflict) => <li key={conflict.id} className="text-sm text-warning">{conflict.id}: {conflict.explanation}</li>)}
                 </ul>
               )}
             </div>
             <div className="mt-4 border-t border-border pt-4">
               <h3 className="text-sm font-medium text-text mb-2">Applicant communication</h3>
-              <select value={notificationType} onChange={(event) => setNotificationType(event.target.value as typeof notificationType)} className="mb-2">
+              <select aria-label="Message type" value={notificationType} onChange={(event) => setNotificationType(event.target.value as typeof notificationType)} className="mb-2">
                 <option value="clarification_request">Request clarification</option>
                 <option value="missing_documents">Request missing documents</option>
                 <option value="application_update">Application update</option>
               </select>
-              <textarea value={notificationMessage} onChange={(event) => setNotificationMessage(event.target.value)} maxLength={1000} rows={2} placeholder="Message to applicant (no reviewer details or scores)" />
-              <button onClick={handleSendNotification} disabled={!notificationMessage.trim()} className="btn-secondary btn-sm mt-2">Send Applicant Notification</button>
+              <textarea aria-label="Message to applicant" value={notificationMessage} onChange={(event) => setNotificationMessage(event.target.value)} maxLength={1000} rows={2} placeholder="Message to applicant (no reviewer details or scores)" />
+              <button onClick={handleSendNotification} disabled={!notificationMessage.trim()} className="btn-secondary btn-sm mt-2"><Send className="w-4 h-4" aria-hidden="true" /> Send Applicant Notification</button>
             </div>
           </>
         )}
       </div>
-      <div className="card p-5">
-        <h2 className="font-semibold text-text mb-3">Recent Audit Activity</h2>
-        <ul className="divide-y divide-border">
+      <div className="card p-5 xl:col-span-2">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-3"><History className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" /> Recent Audit Activity</h2>
+        <ul className="divide-y divide-border max-h-96 overflow-y-auto" tabIndex={0} aria-label="Recent audit activity">
           {auditEvents.slice(0, 20).map((event) => {
             const timestamp = typeof event.createdAt === 'string'
               ? event.createdAt
               : (event.createdAt.seconds ?? event.createdAt._seconds ?? 0) * 1000
             return (
-              <li key={event.id} className="py-2 text-xs text-text-secondary">
-                {new Date(timestamp).toLocaleString()} · {event.action} · {event.applicationId ?? '—'} · {event.actorUid}
+              <li key={event.id} className="grid gap-x-4 py-2.5 pr-3 text-sm text-text-secondary sm:grid-cols-[1fr_1fr_auto]">
+                <span className="font-medium text-text first-letter:uppercase">{event.action.replace(/_/g, ' ')}</span>
+                <span className="min-w-0 break-words" title={event.applicationId ? `Application ${event.applicationId}` : undefined}>
+                  {event.applicationId ? applicantNames.get(event.applicationId) ?? event.applicationId : '—'}
+                  {' · by '}
+                  <span title={event.actorUid}>{actorNames.get(event.actorUid) ?? event.actorUid}</span>
+                </span>
+                <time className="tabular-nums" dateTime={new Date(timestamp).toISOString()}>{new Date(timestamp).toLocaleString()}</time>
               </li>
             )
           })}
-          {auditEvents.length === 0 && <li className="py-2 text-xs text-text-dim">No audit activity recorded.</li>}
+          {auditEvents.length === 0 && <li className="py-2 text-sm text-text-dim">No audit activity recorded.</li>}
         </ul>
       </div>
     </section>

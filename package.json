@@ -9,13 +9,14 @@
     "preview": "vite preview",
     "hosting:login": "npx firebase-tools login",
     "hosting:deploy": "npm run build && npx firebase-tools deploy --only hosting",
-    "demo:emulators": "npx firebase-tools emulators:start --only auth,firestore,storage --project demo-fcportal",
+    "demo:emulators": "npx firebase-tools@15 emulators:start --only auth,firestore,storage --project demo-fcportal",
     "demo:frontend": "cross-env VITE_USE_FIREBASE_EMULATOR=true VITE_API_URL=http://localhost:5000 VITE_ENABLE_DEMO_SEED=true vite",
     "demo:backend": "npm --prefix backend run demo",
     "demo:seed-users": "npm --prefix backend run seed:demo-users",
     "demo:seed-data": "npm --prefix backend run seed:demo-data"
   },
   "dependencies": {
+    "@fontsource/ubuntu": "^6.0.1",
     "firebase": "^11.6.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
