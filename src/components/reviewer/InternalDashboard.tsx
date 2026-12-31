@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ClipboardCheck, Eye } from 'lucide-react'
+import { CircleCheck, ClipboardCheck, Eye, Files, Hourglass } from 'lucide-react'
 import { getSubmittedApplications } from '../../services/applications'
+import StatStrip from '../shared/StatStrip'
 import StatusBadge from '../shared/StatusBadge'
 import { marksTotal } from './ReviewerMarking'
 import { getMyInternalReview } from '../../services/reviews'
@@ -55,7 +56,7 @@ export default function InternalDashboard() {
   return (
     <div className="max-w-5xl mx-auto">
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-danger-light border border-red-200 text-danger text-sm">
+        <div className="mb-4 p-3 rounded-lg bg-danger-light border border-danger/25 text-danger text-sm">
           <strong>Error:</strong> {error}
         </div>
       )}
@@ -67,24 +68,14 @@ export default function InternalDashboard() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <div className="card p-4">
-          <p className="text-2xl font-bold text-text">{applications.length}</p>
-          <p className="text-xs text-text-secondary">Total Applications</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-2xl font-bold text-warning">
-            {applications.filter((a) => a.status === 'submitted' || a.status === 'under_review').length}
-          </p>
-          <p className="text-xs text-text-secondary">Pending Review</p>
-        </div>
-        <div className="card p-4">
-          <p className="text-2xl font-bold text-success">
-            {applications.filter((a) => a.status === 'reviewed' || a.status === 'decision_made').length}
-          </p>
-          <p className="text-xs text-text-secondary">Reviewed</p>
-        </div>
-      </div>
+      <StatStrip
+        label="Application counts"
+        stats={[
+          { icon: Files, label: 'Total Applications', value: applications.length },
+          { icon: Hourglass, label: 'Pending Review', value: applications.filter((a) => a.status === 'submitted' || a.status === 'under_review').length },
+          { icon: CircleCheck, label: 'Reviewed', value: applications.filter((a) => a.status === 'reviewed' || a.status === 'decision_made').length },
+        ]}
+      />
 
       {applications.length === 0 ? (
         <div className="card p-12 text-center">
@@ -97,16 +88,16 @@ export default function InternalDashboard() {
           {applications.map((app) => (
             <div
               key={app.id}
-              className="card p-4 sm:p-5 hover:shadow-md transition-shadow cursor-pointer"
+              className="card card-link p-4 sm:p-5"
               onClick={() => navigate(`/review/applications/${app.id}`)}
             >
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-sm font-semibold text-text">{app.applicantName}</h3>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <h3 className="font-semibold text-text">{app.applicantName}</h3>
                     <StatusBadge status={app.status} />
                   </div>
-                  <p className="text-xs text-text-secondary">
+                  <p className="text-sm text-text-secondary">
                     {app.applicationType === 'promotion'
                       ? `${formatPromotionLabel(app.promotionType)} Promotion`
                       : formatApplicationTypeLabel(app.applicationType)}
@@ -114,9 +105,9 @@ export default function InternalDashboard() {
                     {app.submittedAt ? new Date(app.submittedAt).toLocaleDateString() : '—'}
                   </p>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-3">
                   <StatusBadge status={checkEligibility(app).status} />
-                  <span className="text-sm font-semibold text-primary">
+                  <span className="text-sm font-semibold tabular-nums text-text">
                     {totals[app.id] === undefined || totals[app.id] === null ? 'Not marked' : `${totals[app.id]}/100`}
                   </span>
                   <button className="btn-secondary btn-sm">

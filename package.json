@@ -16,6 +16,7 @@
     "demo:seed-data": "npm --prefix backend run seed:demo-data"
   },
   "dependencies": {
+    "@fontsource/ubuntu": "^6.0.1",
     "firebase": "^11.6.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

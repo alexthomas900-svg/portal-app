@@ -210,7 +210,7 @@ export default function ApplicationView() {
                     {pub.issue && `, Issue ${pub.issue}`}
                     {pub.pageNumbers && `, pp. ${pub.pageNumbers}`}
                     {pub.recognized && (
-                      <span className="ml-2 text-success">✓ Recognized</span>
+                      <span className="ml-2 font-medium text-success">Recognized</span>
                     )}
                   </p>
                   {generateAPA(pub) && (

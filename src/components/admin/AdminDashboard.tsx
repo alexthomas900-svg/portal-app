@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import {
-  Users,
-  FileText,
-  ClipboardCheck,
-  BarChart3,
-  ChevronRight,
-  Trash2,
-} from 'lucide-react'
+import { CircleCheck, Download, Files, Gavel, Hourglass, PencilLine, Printer, Send, Trash2 } from 'lucide-react'
 import { getAllApplications, updateApplicationStatus, deleteApplication } from '../../services/applications'
+import StatStrip from '../shared/StatStrip'
 import StatusBadge from '../shared/StatusBadge'
 import {
   formatApplicationTypeLabel,
@@ -28,7 +21,6 @@ export default function AdminDashboard() {
   const [departmentFilter, setDepartmentFilter] = useState('all')
   const [yearFilter, setYearFilter] = useState('all')
   const [decisionFilter, setDecisionFilter] = useState('all')
-  const navigate = useNavigate()
 
   useEffect(() => {
     loadApplications()
@@ -88,65 +80,19 @@ export default function AdminDashboard() {
   return (
     <div className="max-w-6xl mx-auto">
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-danger-light border border-red-200 text-danger text-sm">
+        <div className="mb-4 p-3 rounded-lg bg-danger-light border border-danger/25 text-danger text-sm">
           <strong>Error:</strong> {error}
         </div>
       )}
 
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-text">Admin Dashboard</h1>
-        <p className="text-text-secondary mt-1">
-          Full system overview. Manage applications, reviewers, and reports.
-        </p>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8">
-        {[
-          { label: 'Total', value: stats.total, icon: FileText, color: 'text-primary' },
-          { label: 'Draft', value: stats.draft, icon: FileText, color: 'text-text-dim' },
-          { label: 'Submitted', value: stats.submitted, icon: ClipboardCheck, color: 'text-info' },
-          { label: 'Under Review', value: stats.underReview, icon: BarChart3, color: 'text-warning' },
-          { label: 'Reviewed', value: stats.reviewed, icon: ClipboardCheck, color: 'text-success' },
-          { label: 'Decided', value: stats.decided, icon: Users, color: 'text-primary-dark' },
-        ].map((stat) => (
-          <div key={stat.label} className="card p-3 text-center">
-            <stat.icon className={`w-5 h-5 mx-auto mb-1 ${stat.color}`} />
-            <p className="text-xl font-bold text-text">{stat.value}</p>
-            <p className="text-[10px] text-text-secondary uppercase tracking-wide">{stat.label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Quick links */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-        <button
-          onClick={() => navigate('/admin/users')}
-          className="card p-4 flex items-center gap-3 hover:shadow-md transition-shadow text-left"
-        >
-          <div className="w-10 h-10 rounded-lg bg-primary-50 flex items-center justify-center">
-            <Users className="w-5 h-5 text-primary" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-medium text-text">User Management</p>
-            <p className="text-xs text-text-secondary">Manage roles and accounts</p>
-          </div>
-          <ChevronRight className="w-4 h-4 text-text-dim" />
-        </button>
-
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-success-light flex items-center justify-center">
-            <ClipboardCheck className="w-5 h-5 text-success" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-medium text-text">Reviewer Assignment</p>
-            <p className="text-xs text-text-secondary">Assign reviewers to applications</p>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-text">Admin Dashboard</h1>
+          <p className="text-text-secondary mt-1">
+            Full system overview. Manage applications, reviewers, and reports.
+          </p>
         </div>
-
-        <WorkflowManagement applications={applications} />
-
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => downloadCsv('faculty-portal-report.csv', [
               ['Reference', 'Applicant', 'Email', 'Application Type', 'Promotion Type', 'Department', 'Designation', 'Status', 'Academic Year', 'Final Decision', 'Internal Reviewer 1', 'Internal Reviewer 2', 'External Reviewer'],
@@ -168,7 +114,7 @@ export default function AdminDashboard() {
             ])}
             className="btn-secondary btn-sm"
           >
-            Export Excel-compatible CSV
+            <Download className="w-4 h-4" /> Export Excel-compatible CSV
           </button>
           <button
             onClick={() => printPdfReport('Institutional Application Report', filtered.map((app) => ({
@@ -183,61 +129,52 @@ export default function AdminDashboard() {
             })))}
             className="btn-secondary btn-sm"
           >
-            Print / Save report as PDF
+            <Printer className="w-4 h-4" /> Print / Save report as PDF
           </button>
         </div>
 
-        <div className="card p-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-warning-light flex items-center justify-center">
-            <BarChart3 className="w-5 h-5 text-warning" />
-          </div>
-          <div className="flex-1">
-            <p className="text-sm font-medium text-text">Reports</p>
-            <p className="text-xs text-text-secondary">Generate promotion reports</p>
-          </div>
-        </div>
       </div>
 
-      {/* Filters */}
-      <div className="flex items-center gap-2 mb-4 flex-wrap">
-        <span className="text-sm font-medium text-text">Filter:</span>
-        {(['all', 'draft', 'submitted', 'under_review', 'reviewed', 'decision_made'] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-              filter === f
-                ? 'bg-primary text-white'
-                : 'bg-surface-hover text-text-secondary hover:text-text'
-            }`}
-          >
-            {f === 'all' ? 'All' : f.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
-          </button>
-        ))}
-        <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)} className="text-xs px-2 py-1.5 rounded border border-border bg-surface">
+      <StatStrip
+        label="Filter applications by status"
+        stats={[
+          { icon: Files, label: 'Total', value: stats.total, status: 'all' as const },
+          { icon: PencilLine, label: 'Draft', value: stats.draft, status: 'draft' as const },
+          { icon: Send, label: 'Submitted', value: stats.submitted, status: 'submitted' as const },
+          { icon: Hourglass, label: 'Under Review', value: stats.underReview, status: 'under_review' as const },
+          { icon: CircleCheck, label: 'Reviewed', value: stats.reviewed, status: 'reviewed' as const },
+          { icon: Gavel, label: 'Decided', value: stats.decided, status: 'decision_made' as const },
+        ].map(({ status, ...stat }) => ({ ...stat, selected: filter === status, onSelect: () => setFilter(status) }))}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-4">
+        <h2 className="text-lg font-semibold text-text">Applications</h2>
+        <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:flex-wrap sm:w-auto">
+        <select aria-label="Application type" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)} className="sm:w-auto py-1.5">
           <option value="all">All types</option>
           <option value="self_evaluation">Annual evaluation</option>
           <option value="promotion">Promotion</option>
           <option value="contract_renewal">Contract renewal</option>
         </select>
-        <select value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)} className="text-xs px-2 py-1.5 rounded border border-border bg-surface">
+        <select aria-label="Department" value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)} className="sm:w-auto py-1.5">
           <option value="all">All departments</option>
           {departments.map((department) => <option key={department} value={department}>{department}</option>)}
         </select>
-        <select value={yearFilter} onChange={(event) => setYearFilter(event.target.value)} className="text-xs px-2 py-1.5 rounded border border-border bg-surface">
+        <select aria-label="Academic year" value={yearFilter} onChange={(event) => setYearFilter(event.target.value)} className="sm:w-auto py-1.5">
           <option value="all">All academic years</option>
           {years.map((year) => <option key={year} value={year}>{year}</option>)}
         </select>
-        <select value={decisionFilter} onChange={(event) => setDecisionFilter(event.target.value)} className="text-xs px-2 py-1.5 rounded border border-border bg-surface">
+        <select aria-label="Decision" value={decisionFilter} onChange={(event) => setDecisionFilter(event.target.value)} className="sm:w-auto py-1.5">
           <option value="all">All decisions</option>
-          {['approved', 'not_approved', 'deferred', 'returned_for_information'].map((decision) => <option key={decision} value={decision}>{decision.replace(/_/g, ' ')}</option>)}
+          {['approved', 'not_approved', 'deferred', 'returned_for_information'].map((decision) => <option key={decision} value={decision}>{decision.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase())}</option>)}
         </select>
+        </div>
       </div>
 
       {/* Applications table */}
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[56rem] text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-alt">
                 <th className="text-left px-4 py-3 font-medium text-text-secondary">Applicant</th>
@@ -250,7 +187,7 @@ export default function AdminDashboard() {
             </thead>
             <tbody>
               {filtered.map((app) => (
-                <tr key={app.id} className="border-b border-border hover:bg-surface-hover">
+                <tr key={app.id} className="border-b border-border last:border-b-0 hover:bg-surface-hover">
                   <td className="px-4 py-3">
                     <p className="font-medium text-text">{app.applicantName}</p>
                     <p className="text-xs text-text-dim">{app.applicantEmail}</p>
@@ -276,7 +213,8 @@ export default function AdminDashboard() {
                         onChange={(e) =>
                           handleStatusChange(app.id, e.target.value as ApplicationStatus)
                         }
-                        className="text-xs px-2 py-1 rounded border border-border bg-surface"
+                        aria-label={`Change status for ${app.applicantName}`}
+                        className="w-auto py-1.5"
                       >
                         <option value="draft">Draft</option>
                         <option value="submitted">Submitted</option>
@@ -286,10 +224,11 @@ export default function AdminDashboard() {
                       </select>
                       <button
                         onClick={() => handleDelete(app.id)}
-                        className="p-1.5 rounded hover:bg-danger-light text-text-dim hover:text-danger"
+                        className="p-2 rounded-lg cursor-pointer hover:bg-danger-light text-text-dim hover:text-danger"
                         title="Delete"
+                        aria-label={`Delete application from ${app.applicantName}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </td>
@@ -306,6 +245,8 @@ export default function AdminDashboard() {
           </table>
         </div>
       </div>
+
+      <WorkflowManagement applications={applications} />
     </div>
   )
 }

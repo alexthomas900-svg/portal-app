@@ -32,7 +32,7 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   // While auth is initializing, show spinner.
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-alt">
+      <div className="min-h-screen flex items-center justify-center bg-ground">
         <div className="text-center">
           <div className="w-10 h-10 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           <p className="text-sm text-text-secondary">Loading...</p>
@@ -222,7 +222,7 @@ export default function App() {
       <Route
         path="*"
         element={
-          <div className="min-h-screen flex items-center justify-center bg-surface-alt">
+          <div className="min-h-screen flex items-center justify-center bg-ground">
             <div className="text-center">
               <h1 className="text-4xl font-bold text-text mb-2">404</h1>
               <p className="text-text-secondary">Page not found</p>

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Loader2 } from 'lucide-react'
 import { changeTemporaryPassword, signOut } from '../../services/auth'
+import AuthShell from './AuthShell'
 
 const MIN_LENGTH = 10
 
@@ -33,10 +34,10 @@ export default function ChangePassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-alt p-4">
-      <form onSubmit={handleSubmit} className="card p-6 w-full max-w-md space-y-4">
+    <AuthShell>
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <h1 className="text-xl font-bold text-text">Set your password</h1>
+          <h1 className="text-2xl font-medium text-text">Set your password</h1>
           <p className="text-sm text-text-secondary mt-1">
             You signed in with a temporary password. Choose a new one to continue.
           </p>
@@ -72,6 +73,6 @@ export default function ChangePassword() {
           Sign out
         </button>
       </form>
-    </div>
+    </AuthShell>
   )
 }

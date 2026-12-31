@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, FileText, Clock, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Award, Bell, CalendarRange, CheckCircle2, Circle, CircleCheck, ClipboardList, Files, GraduationCap, History, PencilLine, Plus, Send } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { getMyApplications, createApplication } from '../../services/applications'
 import { getApplicationCycles, getNotifications, type WorkflowNotification } from '../../services/workflows'
+import StatStrip from '../shared/StatStrip'
 import StatusBadge from '../shared/StatusBadge'
 import {
   formatApplicationTypeLabel,
@@ -108,9 +109,9 @@ export default function FacultyDashboard() {
     reviewed: applications.filter((a) => a.status === 'reviewed' || a.status === 'decision_made').length,
   }
   const cards = useMemo(() => [
-    { key: 'annual', title: 'Annual Faculty Self-Evaluation', applicationType: 'self_evaluation' as const },
-    { key: 'associate', title: 'Promotion to Associate Professor', applicationType: 'promotion' as const, promotionType: 'associate_professor' as const },
-    { key: 'professor', title: 'Promotion to Professor', applicationType: 'promotion' as const, promotionType: 'full_professor' as const },
+    { key: 'annual', icon: ClipboardList, title: 'Annual Faculty Self-Evaluation', applicationType: 'self_evaluation' as const },
+    { key: 'associate', icon: Award, title: 'Promotion to Associate Professor', applicationType: 'promotion' as const, promotionType: 'associate_professor' as const },
+    { key: 'professor', icon: GraduationCap, title: 'Promotion to Professor', applicationType: 'promotion' as const, promotionType: 'full_professor' as const },
   ], [])
   const matchingApps = (applicationType: ApplicationType, promotionType?: PromotionType) =>
     applications.filter((app) => app.applicationType === applicationType &&
@@ -140,42 +141,38 @@ export default function FacultyDashboard() {
   return (
     <div className="max-w-5xl mx-auto">
       {!profile && (
-        <div className="mb-4 p-3 rounded-lg bg-warning-light border border-yellow-200 text-warning text-sm">
+        <div className="mb-4 p-3 rounded-lg bg-warning-light border border-warning/25 text-warning text-sm">
           Your user profile could not be loaded. Some features may not work.
         </div>
       )}
-      {error && <div className="mb-4 p-3 rounded-lg bg-danger-light border border-red-200 text-danger text-sm">{error}</div>}
+      {error && <div className="mb-4 p-3 rounded-lg bg-danger-light border border-danger/25 text-danger text-sm">{error}</div>}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-text">Welcome, {profile?.displayName?.split(' ')[0]}</h1>
         <p className="text-text-secondary mt-1">Manage your annual self-evaluation and promotion applications.</p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-        {[
-          { label: 'Total', value: stats.total, icon: FileText, color: 'text-primary' },
-          { label: 'Drafts', value: stats.drafts, icon: Clock, color: 'text-warning' },
-          { label: 'Submitted', value: stats.submitted, icon: CheckCircle2, color: 'text-info' },
-          { label: 'Reviewed', value: stats.reviewed, icon: AlertCircle, color: 'text-success' },
-        ].map((stat) => (
-          <div key={stat.label} className="card p-4 flex items-center gap-3">
-            <stat.icon className={`w-5 h-5 ${stat.color}`} />
-            <div><p className="text-2xl font-bold text-text">{stat.value}</p><p className="text-xs text-text-secondary">{stat.label}</p></div>
-          </div>
-        ))}
-      </div>
+      <StatStrip
+        label="Application counts"
+        stats={[
+          { icon: Files, label: 'Total', value: stats.total },
+          { icon: PencilLine, label: 'Drafts', value: stats.drafts },
+          { icon: Send, label: 'Submitted', value: stats.submitted },
+          { icon: CircleCheck, label: 'Reviewed', value: stats.reviewed },
+        ]}
+      />
 
       {notifications.length > 0 && (
         <section className="card p-4 mb-6" aria-label="Recent notifications">
-          <h2 className="text-sm font-semibold text-text mb-2">Recent updates</h2>
+          <h2 className="flex items-center gap-2 font-semibold text-text mb-2"><Bell className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" /> Recent updates</h2>
           <ul className="space-y-2">
             {notifications.map((notification) => (
-              <li key={notification.id} className="text-sm text-text-secondary">{notification.message}</li>
+              <li key={notification.id} className="text-sm text-text-secondary first-letter:uppercase">{notification.message}</li>
             ))}
           </ul>
         </section>
       )}
 
-      <h2 className="text-lg font-semibold text-text mb-4">Application Portals</h2>
+      <h2 className="flex items-center gap-2 text-lg font-semibold text-text mb-4"><CalendarRange className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" /> Application Portals</h2>
       <div className="grid gap-4 md:grid-cols-3 mb-8">
         {cards.map((card) => {
           const cycle = matchingCycle(card.applicationType, card.promotionType)
@@ -211,46 +208,49 @@ export default function FacultyDashboard() {
             Date.now() >= Date.parse(cycle.opensAt) && Date.now() <= Date.parse(cycle.closesAt))
           return (
             <article key={card.key} className="card p-4 flex flex-col">
-              <h3 className="font-semibold text-text min-h-12">{card.title}</h3>
-              <div className="text-xs text-text-secondary space-y-1 mt-2">
+              <h3 className="flex items-start gap-2 font-semibold text-text"><card.icon className="w-5 h-5 mt-0.5 shrink-0 text-primary" aria-hidden="true" /> {card.title}</h3>
+              <div className="text-sm text-text-secondary mt-1">
                 <p>Opens: {cycle ? new Date(cycle.opensAt).toLocaleDateString() : 'Not scheduled'}</p>
                 <p>Closes: {cycle ? new Date(cycle.closesAt).toLocaleDateString() : 'Not scheduled'}</p>
               </div>
               {latest ? (
-                <div className="mt-3 space-y-2">
-                  <div className="flex items-center justify-between"><span className="text-xs text-text-secondary">Status</span><StatusBadge status={latest.status} /></div>
-                  <p className="text-xs text-text-secondary">Reference: {latest.id}</p>
-                  <p className="text-xs text-text-secondary">Completion: {getCompletion(latest, required)}%</p>
-                  <details className="text-xs">
+                <div className="mt-3 flex flex-1 flex-col gap-2">
+                  <div className="flex items-center justify-between"><span className="text-sm text-text-secondary">Status</span><StatusBadge status={latest.status} /></div>
+                  <p className="text-sm text-text-secondary break-all">Reference: {latest.id}</p>
+                  <p className="text-sm text-text-secondary tabular-nums">Completion: {getCompletion(latest, required)}%</p>
+                  <details className="text-sm mb-2">
                     <summary className="cursor-pointer text-primary">Required documents</summary>
                     <ul className="mt-2 space-y-1">
                       {required.map(({ key, label }) => (
-                        <li key={key} className={isComplete(latest, key) ? 'text-success' : 'text-text-secondary'}>
-                          {isComplete(latest, key) ? '✓' : '○'} {label}
+                        <li key={key} className={`flex items-start gap-1.5 ${isComplete(latest, key) ? 'text-success' : 'text-text-secondary'}`}>
+                          {isComplete(latest, key)
+                            ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" role="img" aria-label="Provided:" />
+                            : <Circle className="w-4 h-4 mt-0.5 shrink-0" role="img" aria-label="Missing:" />}
+                          {label}
                         </li>
                       ))}
                     </ul>
                   </details>
                   {latest.status === 'draft' ? (
-                    <button onClick={() => navigate(`/applications/${latest.id}/edit`)} className="btn-primary btn-sm w-full">Continue Application</button>
+                    <button onClick={() => navigate(`/applications/${latest.id}/edit`)} className="btn-primary btn-sm w-full mt-auto">Continue Application</button>
                   ) : (
-                    <button onClick={() => navigate(`/applications/${latest.id}`)} className="btn-secondary btn-sm w-full">View Submitted Application</button>
+                    <button onClick={() => navigate(`/applications/${latest.id}`)} className="btn-secondary btn-sm w-full mt-auto">View Submitted Application</button>
                   )}
                   {open && cycle && latest.cycleId !== cycle.id && (
                     <button
                       onClick={() => handleNewApplication(card.applicationType, card.promotionType ?? 'associate_professor', cycle.id)}
-                      className="btn-primary btn-sm w-full mt-2"
+                      className="btn-primary btn-sm w-full"
                     >
                       <Plus className="w-4 h-4" /> Start Current Cycle Application
                     </button>
                   )}
                   {matchingApps(card.applicationType, card.promotionType).length > 1 && (
-                    <p className="text-[11px] text-text-dim">Previous applications: {matchingApps(card.applicationType, card.promotionType).length - 1}</p>
+                    <p className="text-xs text-text-dim">Previous applications: {matchingApps(card.applicationType, card.promotionType).length - 1}</p>
                   )}
                 </div>
               ) : (
                 <div className="mt-auto pt-4">
-                  <p className={`text-xs mb-3 ${open ? 'text-success' : 'text-warning'}`}>
+                  <p className={`text-sm mb-3 ${open ? 'text-success' : 'text-warning'}`}>
                     {open ? `Open: ${cycle?.academicYear}` : 'Applications are currently closed.'}
                   </p>
                   <button
@@ -268,7 +268,7 @@ export default function FacultyDashboard() {
       </div>
 
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-text">Application History</h2>
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-text"><History className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" /> Application History</h2>
       </div>
       {applications.length === 0 ? (
         <div className="card p-8 text-center text-sm text-text-secondary">No previous applications.</div>
@@ -280,7 +280,7 @@ export default function FacultyDashboard() {
                 <h3 className="text-sm font-semibold text-text">
                   {app.applicationType === 'promotion' ? `${formatPromotionLabel(app.promotionType)} Promotion` : formatApplicationTypeLabel(app.applicationType)}
                 </h3>
-                <p className="text-xs text-text-secondary">
+                <p className="text-sm text-text-secondary">
                   {app.personalInfo.department || 'Department not set'} · Created {app.createdAt ? new Date(app.createdAt).toLocaleDateString() : '—'}
                 </p>
               </div>

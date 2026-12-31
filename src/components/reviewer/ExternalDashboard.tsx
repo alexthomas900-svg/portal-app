@@ -52,7 +52,7 @@ export default function ExternalDashboard() {
   return (
     <div className="max-w-5xl mx-auto">
       {error && (
-        <div className="mb-4 p-3 rounded-lg bg-danger-light border border-red-200 text-danger text-sm">
+        <div className="mb-4 p-3 rounded-lg bg-danger-light border border-danger/25 text-danger text-sm">
           <strong>Error:</strong> {error}
         </div>
       )}
@@ -64,7 +64,7 @@ export default function ExternalDashboard() {
         </p>
       </div>
 
-      <div className="p-4 mb-6 rounded-lg bg-info-light border border-blue-200">
+      <div className="p-4 mb-6 rounded-lg bg-info-light border border-info/25">
         <p className="text-sm text-info">
           <strong>Note:</strong> As an external reviewer, you can only view the applicant's Updated CV.
           You must provide structured narrative evaluation for each applicant.
@@ -81,7 +81,7 @@ export default function ExternalDashboard() {
         <div className="space-y-3">
           {applications.map((app) => (
             <div key={app.id} className="card p-4 sm:p-5">
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-text">Assigned Professor application</h3>
                   <p className="text-xs text-text-secondary">

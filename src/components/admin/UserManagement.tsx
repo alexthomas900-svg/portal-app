@@ -80,7 +80,7 @@ export default function UserManagement() {
 
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[48rem] text-sm">
             <thead>
               <tr className="border-b border-border bg-surface-alt">
                 <th className="text-left px-4 py-3 font-medium text-text-secondary">User</th>
@@ -92,7 +92,7 @@ export default function UserManagement() {
             </thead>
             <tbody>
               {users.map((user) => (
-                <tr key={user.uid} className="border-b border-border hover:bg-surface-hover">
+                <tr key={user.uid} className="border-b border-border last:border-b-0 hover:bg-surface-hover">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center">
@@ -113,11 +113,12 @@ export default function UserManagement() {
                   <td className="px-4 py-3 text-text-secondary">{user.department || '—'}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1">
-                      <Shield className="w-3.5 h-3.5 text-text-dim" />
+                      <Shield className="w-4 h-4 text-text-dim" />
                       <select
                         value={user.role}
                         onChange={(e) => handleRoleChange(user.uid, e.target.value as UserRole)}
-                        className="text-xs px-2 py-1 rounded border border-border bg-surface"
+                        aria-label={`Role for ${user.displayName}`}
+                        className="w-auto py-1.5"
                       >
                         <option value="faculty">Faculty</option>
                         <option value="internal_reviewer">Internal Reviewer</option>
@@ -135,27 +136,29 @@ export default function UserManagement() {
                       <>
                         <button
                           onClick={() => void handleResetPassword(user)}
-                          className="p-1.5 rounded hover:bg-surface-alt text-text-dim hover:text-primary"
+                          className="p-2 rounded-lg cursor-pointer hover:bg-surface-alt text-text-dim hover:text-primary"
                           title="Reset password"
                           aria-label={`Reset password for ${user.displayName}`}
                         >
-                          <RotateCcw className="w-3.5 h-3.5" />
+                          <RotateCcw className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => void handleToggleDisabled(user)}
-                          className="p-1.5 rounded hover:bg-surface-alt text-text-dim hover:text-danger"
+                          className="p-2 rounded-lg cursor-pointer hover:bg-surface-alt text-text-dim hover:text-danger"
                           title={user.disabled ? 'Enable login' : 'Disable login'}
                           aria-label={`${user.disabled ? 'Enable' : 'Disable'} login for ${user.displayName}`}
                         >
-                          <Ban className="w-3.5 h-3.5" />
+                          <Ban className="w-4 h-4" />
                         </button>
                       </>
                     )}
                     <button
                       onClick={() => handleDelete(user.uid)}
-                      className="p-1.5 rounded hover:bg-danger-light text-text-dim hover:text-danger"
+                      title="Delete user"
+                      aria-label={`Delete ${user.displayName}`}
+                      className="p-2 rounded-lg cursor-pointer hover:bg-danger-light text-text-dim hover:text-danger"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </td>
                 </tr>
